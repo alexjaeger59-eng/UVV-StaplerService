@@ -171,6 +171,43 @@
     <br><br>
     <button onclick="generierePDF()" style="background-color: #0056b3; color: white; width: 100%; padding: 20px; font-size: 20px; border-radius: 8px;">PDF generieren</button>
 
+
+<!-- ==================== ENTWÜRFE ==================== -->
+<div class="entwurf-bereich">
+
+    <button type="button"
+            onclick="speichereEntwurf()"
+            class="entwurf-speichern">
+        💾 Entwurf speichern
+    </button>
+
+    <div class="entwurf-auswahl">
+
+        <label for="entwurf-select">
+            <strong>Entwurf auswählen:</strong>
+        </label>
+
+        <select id="entwurf-select">
+            <option value="">-- Entwurf auswählen --</option>
+        </select>
+
+        <button type="button"
+                onclick="ladeGewaehltenEntwurf()"
+                class="entwurf-laden">
+            📂 Entwurf laden
+        </button>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
     <script src="script.js"></script>
 </body>
 </html>

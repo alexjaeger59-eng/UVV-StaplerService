@@ -594,6 +594,497 @@ document.addEventListener('paste', (event) => {
     }
 });
 
+// Saving system 
+
+
+// ============================================================
+// ENTWÜRFE SPEICHERN / LADEN
+// ============================================================
+
+const ENTWURF_STORAGE_KEY = 'uvv_entwuerfe';
+
+
+// ------------------------------------------------------------
+// ENTWURF SPEICHERN
+// ------------------------------------------------------------
+
+function speichereEntwurf() {
+
+    // Alle normalen Formularfelder einsammeln
+    const formular = {};
+
+    document.querySelectorAll('input, textarea, select').forEach(element => {
+
+        // Unsere Entwurf-Auswahl selbst nicht speichern
+        if (element.id === 'entwurf-select') {
+            return;
+        }
+
+        // Radio-Buttons nur speichern, wenn ausgewählt
+        if (element.type === 'radio') {
+
+            if (element.checked) {
+                formular[element.name] = element.value;
+            }
+
+            return;
+        }
+
+        // Checkboxen
+        if (element.type === 'checkbox') {
+
+            formular[element.id] = element.checked;
+
+            return;
+        }
+
+        // Normale Inputs, Textareas und Selects
+        if (element.id) {
+            formular[element.id] = element.value;
+        }
+    });
+
+
+    // --------------------------------------------------------
+    // KOMPLETTEN PRÜFSTAND KOPIEREN
+    // --------------------------------------------------------
+
+    const pruefdaten = JSON.parse(JSON.stringify(aktuelleDaten));
+
+
+    // --------------------------------------------------------
+    // SIGNATUREN SPEICHERN
+    // --------------------------------------------------------
+
+    let signaturPruefer = null;
+    let signaturKunde = null;
+
+    if (typeof padPruefer !== 'undefined' && padPruefer) {
+        if (!padPruefer.isEmpty()) {
+            signaturPruefer = padPruefer.toDataURL();
+        }
+    }
+
+    if (typeof padKunde !== 'undefined' && padKunde) {
+        if (!padKunde.isEmpty()) {
+            signaturKunde = padKunde.toDataURL();
+        }
+    }
+
+
+    // --------------------------------------------------------
+    // PRESET SPEICHERN
+    // --------------------------------------------------------
+
+    const preset =
+        document.getElementById('preset-select')?.value || 'stapler';
+
+
+    // --------------------------------------------------------
+    // ENTWURF ERSTELLEN
+    // --------------------------------------------------------
+
+    const entwurf = {
+
+        id: 'entwurf_' + Date.now(),
+
+        erstelltAm: new Date().toISOString(),
+
+        preset: preset,
+
+        formular: formular,
+
+        pruefdaten: pruefdaten,
+
+        signaturPruefer: signaturPruefer,
+
+        signaturKunde: signaturKunde
+    };
+
+
+    // --------------------------------------------------------
+    // BISHERIGE ENTWÜRFE LADEN
+    // --------------------------------------------------------
+
+    let entwuerfe = [];
+
+    try {
+
+        entwuerfe = JSON.parse(
+            localStorage.getItem(ENTWURF_STORAGE_KEY) || '[]'
+        );
+
+        if (!Array.isArray(entwuerfe)) {
+            entwuerfe = [];
+        }
+
+    } catch (fehler) {
+
+        console.error('Fehler beim Lesen der Entwürfe:', fehler);
+
+        entwuerfe = [];
+    }
+
+
+    // --------------------------------------------------------
+    // NEUEN ENTWURF HINZUFÜGEN
+    // --------------------------------------------------------
+
+    entwuerfe.push(entwurf);
+
+
+    // --------------------------------------------------------
+    // SPEICHERN
+    // --------------------------------------------------------
+
+    try {
+
+        localStorage.setItem(
+            ENTWURF_STORAGE_KEY,
+            JSON.stringify(entwuerfe)
+        );
+
+    } catch (fehler) {
+
+        console.error('Fehler beim Speichern des Entwurfs:', fehler);
+
+        alert(
+            'Der Entwurf konnte nicht gespeichert werden.\n\n' +
+            'Möglicherweise ist der Speicher des Browsers voll.'
+        );
+
+        return;
+    }
+
+
+    // Dropdown aktualisieren
+    aktualisiereEntwurfListe();
+
+
+    alert('Entwurf wurde erfolgreich gespeichert.');
+}
+
+
+
+// ------------------------------------------------------------
+// ENTWURF-LISTE AKTUALISIEREN
+// ------------------------------------------------------------
+
+function aktualisiereEntwurfListe() {
+
+    const select = document.getElementById('entwurf-select');
+
+    if (!select) {
+        return;
+    }
+
+
+    let entwuerfe = [];
+
+    try {
+
+        entwuerfe = JSON.parse(
+            localStorage.getItem(ENTWURF_STORAGE_KEY) || '[]'
+        );
+
+        if (!Array.isArray(entwuerfe)) {
+            entwuerfe = [];
+        }
+
+    } catch (fehler) {
+
+        console.error('Fehler beim Laden der Entwurfsliste:', fehler);
+
+        return;
+    }
+
+
+    // Liste leeren
+    select.innerHTML =
+        '<option value="">-- Entwurf auswählen --</option>';
+
+
+    // Entwürfe eintragen
+    entwuerfe.forEach((entwurf, index) => {
+
+        const option = document.createElement('option');
+
+        option.value = entwurf.id;
+
+
+        // Einen sinnvollen Namen für den Entwurf erzeugen
+
+        let geraet = '';
+        let seriennummer = '';
+
+        if (entwurf.formular) {
+
+            geraet =
+                entwurf.formular['info-geraet'] || '';
+
+            seriennummer =
+                entwurf.formular['info-seriennr'] || '';
+        }
+
+
+        let datum = '';
+
+        if (entwurf.erstelltAm) {
+
+            const d = new Date(entwurf.erstelltAm);
+
+            datum = d.toLocaleString('de-DE');
+        }
+
+
+        let text = '';
+
+        if (geraet && seriennummer) {
+
+            text =
+                `${geraet} – ${seriennummer} (${datum})`;
+
+        } else if (geraet) {
+
+            text =
+                `${geraet} (${datum})`;
+
+        } else {
+
+            text =
+                `Entwurf ${index + 1} (${datum})`;
+        }
+
+
+        option.textContent = text;
+
+        select.appendChild(option);
+    });
+}
+
+
+
+// ------------------------------------------------------------
+// ENTWURF LADEN
+// ------------------------------------------------------------
+
+function ladeGewaehltenEntwurf() {
+
+    const select =
+        document.getElementById('entwurf-select');
+
+    if (!select) {
+        return;
+    }
+
+
+    const entwurfId = select.value;
+
+
+    if (!entwurfId) {
+
+        alert('Bitte zuerst einen Entwurf auswählen.');
+
+        return;
+    }
+
+
+    // Entwürfe aus LocalStorage laden
+
+    let entwuerfe = [];
+
+    try {
+
+        entwuerfe = JSON.parse(
+            localStorage.getItem(ENTWURF_STORAGE_KEY) || '[]'
+        );
+
+    } catch (fehler) {
+
+        console.error('Fehler beim Lesen der Entwürfe:', fehler);
+
+        alert('Die gespeicherten Entwürfe konnten nicht gelesen werden.');
+
+        return;
+    }
+
+
+    // Gewählten Entwurf suchen
+
+    const entwurf =
+        entwuerfe.find(e => e.id === entwurfId);
+
+
+    if (!entwurf) {
+
+        alert('Der ausgewählte Entwurf wurde nicht gefunden.');
+
+        return;
+    }
+
+
+    // --------------------------------------------------------
+    // FORMULARWERTE WIEDERHERSTELLEN
+    // --------------------------------------------------------
+
+    if (entwurf.formular) {
+
+        Object.entries(entwurf.formular).forEach(
+            ([key, value]) => {
+
+                // Radio-Button
+                const radios =
+                    document.querySelectorAll(
+                        `input[type="radio"][name="${key}"]`
+                    );
+
+
+                if (radios.length > 0) {
+
+                    radios.forEach(radio => {
+
+                        radio.checked =
+                            radio.value === value;
+
+                    });
+
+                    return;
+                }
+
+
+                // Normales Element über ID
+                const element =
+                    document.getElementById(key);
+
+
+                if (!element) {
+                    return;
+                }
+
+
+                // Checkbox
+                if (element.type === 'checkbox') {
+
+                    element.checked = !!value;
+
+                    return;
+                }
+
+
+                // Alles andere
+                element.value =
+                    value ?? '';
+            }
+        );
+    }
+
+
+    // --------------------------------------------------------
+    // PRÜFDATEN WIEDERHERSTELLEN
+    // --------------------------------------------------------
+
+    if (entwurf.pruefdaten) {
+
+        // Wichtig:
+        // Nicht direkt auf den gespeicherten Datensatz zeigen,
+        // sondern eine Kopie erstellen.
+
+        aktuelleDaten =
+            JSON.parse(
+                JSON.stringify(entwurf.pruefdaten)
+            );
+
+
+        // Checkliste neu zeichnen
+        renderCheckliste();
+    }
+
+
+    // --------------------------------------------------------
+    // PRESET AUSWÄHLEN
+    // --------------------------------------------------------
+
+    if (entwurf.preset) {
+
+        const presetSelect =
+            document.getElementById('preset-select');
+
+        if (presetSelect) {
+
+            presetSelect.value =
+                entwurf.preset;
+        }
+    }
+
+
+    // --------------------------------------------------------
+    // PRÜFER-SIGNATUR
+    // --------------------------------------------------------
+
+    if (
+        entwurf.signaturPruefer &&
+        typeof padPruefer !== 'undefined' &&
+        padPruefer
+    ) {
+
+        padPruefer.fromDataURL(
+            entwurf.signaturPruefer
+        );
+    }
+
+
+    // --------------------------------------------------------
+    // KUNDEN-SIGNATUR
+    // --------------------------------------------------------
+
+    if (
+        entwurf.signaturKunde &&
+        typeof padKunde !== 'undefined' &&
+        padKunde
+    ) {
+
+        padKunde.fromDataURL(
+            entwurf.signaturKunde
+        );
+    }
+
+// --------------------------------------------------------
+// GELADENEN ENTWURF AUS DER TEMPORÄREN ABLAGE ENTFERNEN
+// --------------------------------------------------------
+
+entwuerfe = entwuerfe.filter(
+    e => e.id !== entwurfId
+);
+
+localStorage.setItem(
+    ENTWURF_STORAGE_KEY,
+    JSON.stringify(entwuerfe)
+);
+
+// Dropdown aktualisieren
+aktualisiereEntwurfListe();
+
+
+
+
+
+
+    alert('Entwurf wurde geladen.');
+}
+
+
+
+// ------------------------------------------------------------
+// BEIM START DER APP: ENTWÜRFE IN DROPDOWN LADEN
+// ------------------------------------------------------------
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    aktualisiereEntwurfListe();
+
+});
+
+
 
 
 

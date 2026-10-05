@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uvv-app-v1.0.8';
+const CACHE_NAME = 'uvv-app-v1.0.9';
 
 // Lokale Kern-Assets
 const STATIC_ASSETS = [
