@@ -33,7 +33,7 @@
 </head>
 <body>
     <div class="version-badge">
-    v1.0.8
+    v1.0.10
     </div>
 
 
@@ -48,6 +48,14 @@
             <label for="info-ort">Ausführungsort:</label>
             <textarea id="info-ort" rows="3" placeholder="Hellmann Werkstatt&#10;32257 Bünde">Hellmann Werkstatt&#10;32257 Bünde</textarea>
         </div>
+<div class="full-width" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 5px; margin-bottom: 10px;">
+
+    <button type="button" class="btn-transfer-address" onclick="uebertrageAuftraggeber()">
+        <span style="font-size: 16px;">⇄</span> Adressdaten übertragen
+    </button>
+
+</div>
+
 
         <div class="full-width" style="display: flex; justify-content: flex-end; margin-top: 5px; margin-bottom: 10px;">
             <button type="button" class="btn-clear-address" onclick="leereAdressdaten()">
@@ -121,6 +129,7 @@
         <h3>Mängelbeseitigung durch:</h3>
         <div class="radio-group">
             <label><input type="radio" name="status_maengel" value="keine" checked> Keine Mängel</label>
+            <label><input type="radio" name="status_maengel" value="gering"> Geringfügige Mängel</label>
             <label><input type="radio" name="status_maengel" value="sofort"> Sofortige Reparatur</label>
             <label><input type="radio" name="status_maengel" value="auftrag"> Reparaturauftrag</label>
             <label><input type="radio" name="status_maengel" value="angebot"> Angebot</label>

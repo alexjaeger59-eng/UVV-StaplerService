@@ -15,6 +15,12 @@ function leerePruefdaten() {
 }
 
 
+function uebertrageAuftraggeber() {
+    const auftraggeber = document.getElementById("info-auftraggeber").value;
+    document.getElementById("info-ort").value = auftraggeber;
+}
+
+
 const MessTyp = {
     IO_NIO: "io_nio",
     BEWERTUNG: "bewertung",
@@ -31,8 +37,8 @@ const presets = {
                 { id: "5_1_1", label: "Dicke am Gabelknick", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "5_1_2", label: "Bleibende Verformung", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "5_1_3", label: "Riss am Knick oder Aufhängung", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
-                { id: "5_1__K", label: "Ketten", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
-                { id: "5_1_4", label: "Länge über mind. 6 Teilungen", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
+                { id: "5_1_4", label: "Ketten", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
+                { id: "5_1_5", label: "Länge über mind. 6 Teilungen", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "5_2", label: "Fahrantrieb und Bremsen", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "5_2_1", label: "Auspuffprüfung bei Dieselfahrzeug", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "5_2_2", label: "Bremse an Deichsel", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
@@ -98,7 +104,9 @@ const presets = {
                 { id: "A_2_1", label: "Laufrollen & Antriebsrad (Verschleiß/Beschädigung)", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "A_2_2", label: "Hydraulikzylinder Dichtigkeit", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
                 { id: "A_2_3", label: "Hub- und Senkfunktion unter Last", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
-                { id: "A_2_4", label: "Gabelgestänge / Mechanische Gelenke", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" }
+                { id: "A_2_4", label: "Gabelgestänge / Mechanische Gelenke", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
+                { id: "A_2_5", label: "Ketten", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" },
+                { id: "5_1_6", label: "Länge über mind. 6 Teilungen", typ: MessTyp.IO_NIO, zustand: "", kommentar: "" }
             ]
         },
         {
@@ -405,7 +413,8 @@ function generierePDF() {
     drawCheckbox(148, checkY, "Nicht behobene Mängel aus Vorjahr", hatAltMaengel);
 
 
-    // 7. Mängelbeseitigung
+    
+    
     // 7. Mängelbeseitigung
     checkY += 12;
     doc.setFont("helvetica", "bold");
@@ -414,9 +423,16 @@ function generierePDF() {
 
     checkY += 6;
     drawCheckbox(14, checkY, "Keine Mängel", statusMaengel === "keine");
-    drawCheckbox(55, checkY, "sofortige Reparatur", statusMaengel === "sofort");
-    drawCheckbox(105, checkY, "Reparaturauftrag", statusMaengel === "auftrag");
-    drawCheckbox(148, checkY, "Angebot", statusMaengel === "angebot");
+    drawCheckbox(55, checkY, "geringfügige Mängel", statusMaengel === "gering");
+    drawCheckbox(105, checkY, "sofortige Reparatur", statusMaengel === "sofort");
+    drawCheckbox(148, checkY, "Reparaturauftrag", statusMaengel === "auftrag");
+
+    // Zweite Zeile
+    checkY += 6;
+    drawCheckbox(14, checkY, "Angebot", statusMaengel === "angebot");
+
+
+
 
     // 8. Prüfplakette
     checkY += 12;
